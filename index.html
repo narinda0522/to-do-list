@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 25px;
+            position: relative;
+            flex-wrap: wrap;
+        }
+
+        #todoInput {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 18px;
+            border: 2px solid #e1e5e9;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #todoInput:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            min-width: 80px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-edit {
+            background: #f39c12;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 0 3px;
+        }
+
+        .btn-edit:hover {
+            background: #e67e22;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+
+        .btn-cancel {
+            background: #95a5a6;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-left: 3px;
+        }
+
+        .btn-cancel:hover {
+            background: #7f8c8d;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+        }
+
+        .stat {
+            text-align: center;
+            min-width: 0;
+        }
+
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .todo-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+            transform: scale(0.98);
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .todo-checkbox {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #667eea;
+            flex-shrink: 0;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 15px;
+            color: #333;
+            line-height: 1.4;
+            word-break: break-word;
+            min-width: 0;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 3px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .edit-mode {
+            background: #f8f9fa !important;
+            border: 2px solid #667eea;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .edit-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 5px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 15px;
+                border-radius: 10px;
+                margin: 5px;
+                max-width: none;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 20px;
+            }
+            
+            .input-section {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            #todoInput {
+                min-width: auto;
+                width: 100%;
+                padding: 12px 16px;
+                font-size: 16px;
+            }
+            
+            .btn-primary {
+                width: 100%;
+                padding: 14px 20px;
+                font-size: 16px;
+            }
+            
+            .todo-item {
+                padding: 12px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .todo-content {
+                display: flex;
+                align-items: center;
+                width: 100%;
+                gap: 10px;
+            }
+            
+            .todo-actions {
+                width: 100%;
+                justify-content: flex-end;
+                margin-top: 5px;
+            }
+            
+            .btn-edit, .btn-delete, .btn-cancel {
+                padding: 8px 12px;
+                font-size: 12px;
+                flex: 1;
+                max-width: 80px;
+            }
+            
+            .stat-number {
+                font-size: 18px;
+            }
+            
+            .stat-label {
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 12px;
+                margin: 2px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .todo-item {
+                padding: 10px;
+            }
+            
+            .todo-text {
+                font-size: 14px;
+            }
+            
+            .btn-edit, .btn-delete, .btn-cancel {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+            
+            .stats {
+                padding: 10px;
+                gap: 8px;
+            }
+            
+            .stat-number {
+                font-size: 16px;
+            }
+            
+            .stat-label {
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                padding: 8px;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+                margin-bottom: 15px;
+            }
+            
+            .todo-actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .btn-edit, .btn-delete {
+                width: 100%;
+                max-width: none;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+
+        .removing {
+            animation: slideOut 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Todo List</h1>
+        
+        <div class="input-section">
+            <input type="text" id="todoInput" placeholder="Tambahkan tugas baru..." maxlength="100">
+            <button class="btn btn-primary" onclick="addTodo()">Tambah</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="completedTasks">0</div>
+                <div class="stat-label">Selesai</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="pendingTasks">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+
+        <ul class="todo-list" id="todoList"></ul>
+    </div>
+
+    <script>
+        // Data storage (menggunakan variable JavaScript karena localStorage tidak tersedia)
+        let todos = [];
+        let nextId = 1;
+        let editingId = null;
+
+        // Fungsi untuk menggenerate ID unik
+        function generateId() {
+            return nextId++;
+        }
+
+        // Fungsi CREATE - Menambah todo baru
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+
+            if (text === '') {
+                alert('Mohon masukkan tugas yang ingin ditambahkan!');
+                return;
+            }
+
+            const newTodo = {
+                id: generateId(),
+                text: text,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            todos.push(newTodo);
+            input.value = '';
+            renderTodos();
+            updateStats();
+        }
+
+        // Fungsi READ - Menampilkan semua todos
+        function renderTodos() {
+            const todoList = document.getElementById('todoList');
+            
+            if (todos.length === 0) {
+                todoList.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                        <h3>Belum ada tugas</h3>
+                        <p>Tambahkan tugas pertama Anda di atas!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            todoList.innerHTML = todos.map(todo => `
+                <li class="todo-item ${todo.completed ? 'completed' : ''} ${editingId === todo.id ? 'edit-mode' : ''}" id="todo-${todo.id}">
+                    ${editingId === todo.id ? `
+                        <input type="text" class="edit-input" value="${todo.text}" id="editInput-${todo.id}">
+                        <div class="edit-actions">
+                            <button class="btn btn-primary" onclick="saveEdit(${todo.id})">Simpan</button>
+                            <button class="btn btn-cancel" onclick="cancelEdit()">Batal</button>
+                        </div>
+                    ` : `
+                        <div class="todo-content">
+                            <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} 
+                                   onchange="toggleComplete(${todo.id})">
+                            <span class="todo-text">${todo.text}</span>
+                        </div>
+                        <div class="todo-actions">
+                            <button class="btn btn-edit" onclick="startEdit(${todo.id})">Edit</button>
+                            <button class="btn btn-delete" onclick="deleteTodo(${todo.id})">Hapus</button>
+                        </div>
+                    `}
+                </li>
+            `).join('');
+        }
+
+        // Fungsi UPDATE - Mengubah status complete/incomplete
+        function toggleComplete(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                renderTodos();
+                updateStats();
+            }
+        }
+
+        // Fungsi UPDATE - Memulai mode edit
+        function startEdit(id) {
+            editingId = id;
+            renderTodos();
+            // Focus pada input edit
+            setTimeout(() => {
+                const editInput = document.getElementById(`editInput-${id}`);
+                if (editInput) {
+                    editInput.focus();
+                    editInput.select();
+                }
+            }, 100);
+        }
+
+        // Fungsi UPDATE - Menyimpan hasil edit
+        function saveEdit(id) {
+            const editInput = document.getElementById(`editInput-${id}`);
+            const newText = editInput.value.trim();
+
+            if (newText === '') {
+                alert('Tugas tidak boleh kosong!');
+                return;
+            }
+
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.text = newText;
+                editingId = null;
+                renderTodos();
+                updateStats();
+            }
+        }
+
+        // Fungsi untuk membatalkan edit
+        function cancelEdit() {
+            editingId = null;
+            renderTodos();
+        }
+
+        // Fungsi DELETE - Menghapus todo
+        function deleteTodo(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus tugas ini?')) {
+                const todoElement = document.getElementById(`todo-${id}`);
+                todoElement.classList.add('removing');
+                
+                setTimeout(() => {
+                    todos = todos.filter(todo => todo.id !== id);
+                    renderTodos();
+                    updateStats();
+                }, 300);
+            }
+        }
+
+        // Fungsi untuk mengupdate statistik
+        function updateStats() {
+            const total = todos.length;
+            const completed = todos.filter(todo => todo.completed).length;
+            const pending = total - completed;
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = pending;
+        }
+
+        // Event listener untuk tombol Enter
+        document.getElementById('todoInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        // Event listener untuk ESC key saat editing
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && editingId !== null) {
+                cancelEdit();
+            }
+        });
+
+        // Inisialisasi aplikasi
+        renderTodos();
+        updateStats();
+    </script>
+</body>
+</html>
